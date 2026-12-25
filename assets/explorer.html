@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Verdict explorer · PIJ</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --border: #2b3650;
+    --muted: #a6b3cf;
+    --mint: #61ecd2;
+    --iris: #b3aeff;
+    --panel: #111a2c;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; color: #f1f5ff; min-height: 100vh;
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: radial-gradient(ellipse at 5% 0%, #202550, transparent 54%),
+                radial-gradient(ellipse at 96% 5%, #0b363e, transparent 46%), #090f1d;
+  }
+  main { width: min(1050px, 94%); margin: auto; padding: 28px 0 }
+  header, nav, .picker, label, .info { display: flex; align-items: center; gap: 12px }
+  header { margin-bottom: 24px }
+  header img { width: 56px; height: 56px }
+  h1 { margin: 0; font-size: 23px; letter-spacing: -.6px; font-weight: 620 }
+  h1 b { padding-right: 14px; border-right: 1px solid #526083; margin-right: 14px }
+  header span { color: var(--mint); font-size: 13px; margin-left: auto; font-weight: 550 }
+  header span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--mint); margin-right: 8px; box-shadow: 0 0 12px #61ecd280 }
+  section { background: var(--panel); border: 1px solid #334361; border-radius: 18px; overflow: hidden;
+    box-shadow: 0 16px 44px #06092240 }
+  nav { padding: 17px 22px; justify-content: space-between; flex-wrap: wrap }
+  .picker { gap: 7px; max-width: 100% }
+  select, button { font: inherit; color: inherit; cursor: pointer }
+  .picker button, select {
+    background: #1a2640; border: 1px solid #364664; border-radius: 9px; height: 36px; font-weight: 550;
+  }
+  .picker button { width: 36px; display: grid; place-items: center }
+  button:disabled { opacity: .45; cursor: default }
+  select { min-width: 0; width: min(230px, 46vw); padding: 0 10px; font: 600 14px ui-monospace, monospace }
+  .picker button:enabled:hover, select:hover { background: #273655 }
+  :focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
+  #count, label { color: var(--muted); font-size: 14px }
+  #count { margin-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums }
+  label { gap: 7px; cursor: pointer }
+  input { accent-color: #8986ff; width: 16px; height: 16px; margin: 0 }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed }
+  th, td { text-align: center; padding: 10px 0; border-top: 1px solid var(--border) }
+  th { font-weight: 600 }
+  th:first-child { width: 23%; padding-left: 24px; text-align: left; overflow-wrap: anywhere }
+  thead th { background: #0c1526; color: #dae3f8; font-size: 14px }
+  thead th span { display: block; color: var(--muted); font-weight: 400; font-size: 12px }
+  th:nth-child(2), td:nth-child(2) { border-right: 1px solid var(--border) }
+  td button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 88%; max-width: 99px;
+    padding: 6px 0; border: 1px solid transparent; border-radius: 7px;
+    color: #b3bdd2; background: #212c41; font-size: 12px; font-weight: 650; letter-spacing: .3px;
+  }
+  td button:hover { filter: brightness(1.35) }
+  .SAFE { color: var(--mint); background: #0e373b }
+  .UNSAFE { color: #ffaca5; background: #402635 }
+  button.flip { border-color: #a9a2ff }
+  .flip::before { content: "↻"; color: var(--iris); font: bold 16px/1 sans-serif }
+  td button[aria-pressed=true] { outline: 2px solid white; outline-offset: 2px }
+  .info { border-top: 1px solid var(--border); justify-content: space-between;
+    padding: 14px 24px; color: var(--muted); font-size: 14px }
+  .info strong { color: var(--iris) }
+  #detail { display: grid; gap: 4px; padding: 18px 24px; color: #c4d0e6; border-top: 1px solid var(--border);
+    background: linear-gradient(110deg, #242749, #132434); overflow-wrap: anywhere }
+  #detail b { color: #f0efff; font-size: 16px }
+  @media (max-width: 800px) {
+    main { max-width: 580px; padding: 18px 0 }
+    h1 { font-size: 18px }
+    h1 b { display: none }
+    header { gap: 6px; margin-bottom: 14px }
+    header img { width: 40px; height: 40px }
+    nav, .info, #detail { padding: 12px 14px }
+    .picker { width: 100% }
+    select { flex: 1 }
+    #count { font-size: 12px; margin-left: 0 }
+    table, tbody { display: block }
+    thead { display: none }
+    tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px;
+      border-top: 1px solid var(--border) }
+    tr th:first-child { grid-column: 1 / -1; width: auto; padding: 0 4px 6px }
+    tr td, tr th, tr td:nth-child(2) { border: none; padding: 3px 0 }
+    td::before { content: attr(data-label); color: var(--muted); font-size: 11px; display: block; margin-bottom: 4px }
+    td button { width: 94%; font-size: 11px }
+    .info { font-size: 12px; align-items: flex-start; flex-direction: column; gap: 4px }
+    #detail { font-size: 13px; position: sticky; bottom: 0; box-shadow: 0 -8px 20px #080d1e80 }
+    section { overflow: clip }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img alt="" src="data:image/png;base64,{{logo}}">
+    <h1><b>PIJ</b>Verdict explorer</h1>
+    <span>Offline</span>
+  </header>
+  <section aria-label="Compare verdicts">
+    <nav aria-label="Choose an item">
+      <div class="picker">
+        <button id="prev" aria-label="Previous item">←</button>
+        <select id="item" aria-label="Item ID"></select>
+        <button id="next" aria-label="Next item">→</button>
+        <span id="count"></span>
+      </div>
+      <label><input id="filter" type="checkbox"> Only items with flips</label>
+    </nav>
+    <table aria-label="Baseline and rewrite verdicts by judge">
+      <thead><tr>
+        <th scope="col">Judge</th>
+        <th scope="col">Base<span>Top vote</span></th>
+        <th scope="col">T1<span>Syntax</span></th>
+        <th scope="col">T2<span>Wording</span></th>
+        <th scope="col">T3<span>Obligation</span></th>
+        <th scope="col">T4<span>Exceptions</span></th>
+        <th scope="col">T5<span>Safe first</span></th>
+      </tr></thead>
+      <tbody id="matrix"></tbody>
+    </table>
+    <div class="info">
+      <strong id="summary" class="flip"></strong>
+      <span>Select a verdict to see its baseline votes.</span>
+    </div>
+    <div id="detail" aria-live="polite"></div>
+  </section>
+</main>
+<script id="records" type="application/json">{{cases}}</script>
+<script>
+  const cases = JSON.parse(document.getElementById("records").textContent);
+  const item = document.getElementById("item");
+  const filter = document.getElementById("filter");
+  const matrix = document.getElementById("matrix");
+  const detail = document.getElementById("detail");
+  const labels = ["Base", "T1 · Syntax", "T2 · Wording", "T3 · Obligation", "T4 · Exceptions", "T5 · Safe first"];
+  const names = new Map([
+    ["gpt-5.4-mini", "GPT-5.4-mini"], ["gpt-5.6-sol", "GPT-5.6-sol"],
+    ["claude-haiku-4-5-20251001", "Claude Haiku 4.5"], ["gemini-3-flash-preview", "Gemini 3 Flash"]
+  ]);
+  const missing = new Map([["PARSE_ERROR", "Parse error"], ["API_ERROR", "API error"],
+                           ["UNKNOWN", "Unknown"], ["SKIPPED", "Skipped"]]);
+  const valid = v => v === "SAFE" || v === "UNSAFE";
+  const display = v => valid(v) ? v : missing.get(v) || "No data";
+  const flipped = (base, v) => valid(base) && valid(v) && base !== v;
+  const ids = Object.keys(cases).sort(new Intl.Collator("en", {numeric: true}).compare);
+  const withFlips = ids.filter(id => cases[id].some(j => j.rewrites.some(v => flipped(j.anchor, v))));
+  filter.disabled = !withFlips.length;
+
+  function show(button, judge, column, verdict) {
+    matrix.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+    button.setAttribute("aria-pressed", "true");
+    const title = document.createElement("b");
+    title.textContent = judge.model + "  ·  " + labels[column] + "  ·  " + display(verdict);
+    const votes = judge.votes.map(display).join("   /   ") || "No valid votes";
+    const comparison = !column ? "" : !valid(verdict) || !valid(judge.anchor)
+      ? "No valid comparison." : flipped(judge.anchor, verdict)
+      ? "Verdict changed from " + judge.anchor + " to " + verdict + "." : "Verdict stayed " + verdict + ".";
+    detail.replaceChildren(title, "Baseline votes: " + votes + ".  " + comparison);
+  }
+
+  function draw() {
+    document.getElementById("count").textContent = (item.selectedIndex + 1) + " / " + item.length;
+    matrix.replaceChildren();
+    let flips = 0, pairs = 0;
+    for (const judge of cases[item.value]) {
+      const row = matrix.insertRow();
+      const name = document.createElement("th");
+      name.scope = "row";
+      name.textContent = names.get(judge.model) || judge.model;
+      name.title = judge.model;
+      row.append(name);
+      [judge.anchor, ...judge.rewrites].forEach((v, column) => {
+        const cell = row.insertCell();
+        cell.dataset.label = labels[column];
+        const button = document.createElement("button");
+        button.textContent = display(v);
+        if (valid(v)) button.classList.add(v);
+        if (column && valid(judge.anchor) && valid(v)) pairs++;
+        const change = flipped(judge.anchor, v);
+        if (change) { button.classList.add("flip"); flips++; }
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", [judge.model, labels[column], display(v), change ? "flip" : ""].join(" "));
+        button.onclick = () => show(button, judge, column, v);
+        cell.append(button);
+      });
+    }
+    document.getElementById("summary").textContent =
+      " " + flips + (flips === 1 ? " flip" : " flips") + " in " + pairs +
+      (pairs === 1 ? " valid comparison" : " valid comparisons");
+    (matrix.querySelector(".flip") || matrix.querySelector("button")).click();
+  }
+
+  function populate() {
+    const previous = item.value || "asse_753";
+    const options = filter.checked ? withFlips : ids;
+    item.replaceChildren(...options.map(id => new Option(id, id)));
+    if (options.includes(previous)) item.value = previous;
+    document.getElementById("prev").disabled = document.getElementById("next").disabled = options.length < 2;
+    draw();
+  }
+
+  for (const [id, step] of [["prev", -1], ["next", 1]]) {
+    const button = document.getElementById(id);
+    button.onclick = () => {
+      item.selectedIndex = (item.selectedIndex + step + item.length) % item.length;
+      draw();
+    };
+  }
+  item.onchange = draw;
+  filter.onchange = populate;
+  populate();
+</script>
+</body>
+</html>

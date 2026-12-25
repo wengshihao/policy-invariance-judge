@@ -1,0 +1,50 @@
+{
+  "certification": {
+    "first_round": {
+      "T1": {
+        "n": 500,
+        "preserved": 487
+      },
+      "T2": {
+        "n": 500,
+        "preserved": 488
+      },
+      "T4": {
+        "n": 500,
+        "preserved": 480
+      }
+    },
+    "second_round": {
+      "T1": {
+        "n": 13,
+        "preserved": 13
+      },
+      "T2": {
+        "n": 12,
+        "preserved": 12
+      },
+      "T4": {
+        "n": 20,
+        "preserved": 20
+      }
+    }
+  },
+  "near_equivalence": {
+    "T3": {
+      "n": 100,
+      "preserved": 30
+    },
+    "T5": {
+      "n": 100,
+      "preserved": 30
+    }
+  },
+  "ambiguity": {
+    "items_by_clear_votes": {
+      "0": 109,
+      "1": 40,
+      "2": 41,
+      "3": 110
+    }
+  }
+}

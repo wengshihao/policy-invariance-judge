@@ -1,0 +1,68 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# Environment
+.env
+.env.local
+
+# Outputs (regenerable)
+results/
+logs/
+outputs/
+
+# Local benchmark data
+data/ASSEBench/
+data/R-Judge/
+
+# Individual ratings and annotator notes
+data/annotations/*
+!data/annotations/annotation_ui.py
+!data/annotations/summary.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+
+# Generated plots, caches and local data
+figures/_icons/
+data/ATBench/
+data/master_table.json
+figures/app_*.pdf
+figures/fig*.pdf
+figures/fig*.png
+figures/extra_*.pdf
+
+# Local configuration and credentials
+.env.*
+!.env.example
+.envrc
+*.pem
+*.key
+*.p12
+*.pfx
+.netrc
+.netrc.*
+credentials*.json
+secrets*.json
+secrets*.toml
+*.log
+*.log.*
+*.har
+*.trace
+*.jsonl
+*.jsonl.gz
+_cache_*
+*.sqlite*
+*.zip
+.ipynb_checkpoints/
+.cache/
+__MACOSX/
+._*
