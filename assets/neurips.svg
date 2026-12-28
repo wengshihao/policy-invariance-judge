@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="132" height="24" viewBox="0 0 132 24" role="img" aria-label="NeurIPS 2026">
+  <title>NeurIPS 2026 · Track on Evaluations and Datasets</title>
+  <rect width="132" height="24" rx="6" fill="#222d46"/>
+  <path fill="#6843be" d="M84 0h42q6 0 6 6v12q0 6-6 6H84z"/>
+  <g transform="translate(8 5)">
+    <path d="M1 4 9 1l8 6-8 6-8-3 8-9v12L1 4l16 3-16 3" fill="none" stroke="#d6ccff" stroke-linejoin="round"/>
+    <g fill="white">
+      <circle cx="1" cy="4" r="1.8"/><circle cx="1" cy="10" r="1.8"/>
+      <circle cx="9" cy="1" r="1.8"/><circle cx="9" cy="13" r="1.8"/>
+      <circle cx="17" cy="7" r="2"/>
+    </g>
+  </g>
+  <g font-family="Verdana,DejaVu Sans,sans-serif" font-size="11.5" text-anchor="middle" fill="white">
+    <text x="54" y="16">NeurIPS</text>
+    <text x="108" y="16" font-weight="bold">2026</text>
+  </g>
+</svg>
